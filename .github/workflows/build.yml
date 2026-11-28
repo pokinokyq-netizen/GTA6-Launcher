@@ -1,0 +1,32 @@
+
+name: Build GTA6 Launcher
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract project
+        shell: pwsh
+        run: Expand-Archive GTA6-Launcher-files.zip project
+
+      - name: Build EXE
+        shell: cmd
+        run: |
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\Tools\VsDevCmd.bat" -arch=x64
+          cl /EHsc project\main.cpp /Fe:GTA6_Launcher.exe /link /SUBSYSTEM:WINDOWS gdiplus.lib
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: GTA6-Launcher
+          path: |
+            GTA6_Launcher.exe
+            project/launcher.png
